@@ -1,0 +1,20 @@
+name: Check public channel access
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check current public posts
+        run: |
+          python - <<'PY'
+          import urllib.request
+          for url in ("https://t.me/s/doc_pool", "https://t.me/s/doc_pool?embed=1"):
+              try:
+                  request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                  with urllib.request.urlopen(request, timeout=20) as response:
+                      html = response.read().decode("utf-8", "replace")
+                      print(url, "status", response.status, "bytes", len(html), "post_ids", html.count("data-post="), "timestamps", html.count("datetime="))
+              except Exception as exc:
+                  print(url, type(exc).__name__, str(exc)[:180])
+          PY
